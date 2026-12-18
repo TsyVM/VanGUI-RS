@@ -1,0 +1,11 @@
+# Build output
+/target
+**/*.rs.bk
+
+# Marker of the release folder
+/.vangui-delivery
+
+# Editors
+.vs/
+.idea/
+.vscode/

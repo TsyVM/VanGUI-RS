@@ -1,0 +1,419 @@
+//! Direct3D 10 declarations (d3d10.h): structures, constants, entry points and
+//! typed wrappers over `ID3D10Device` (whose immediate context is the device).
+
+use core::ffi::{c_char, c_void};
+
+use super::dxgi::{DXGI_FORMAT, DXGI_SAMPLE_DESC, DXGI_SWAP_CHAIN_DESC};
+use super::vtbl::id3d10device as dev;
+use super::win32::{BOOL, HMODULE};
+use super::{VoidPtr, GUID, HRESULT};
+use crate::com_call;
+
+pub const D3D10_SDK_VERSION: u32 = 29;
+pub const D3D10_CREATE_DEVICE_DEBUG: u32 = 0x2;
+pub const D3D10_DRIVER_TYPE_HARDWARE: u32 = 0;
+pub const D3D10_DRIVER_TYPE_WARP: u32 = 5;
+pub const D3D10_REQ_TEXTURE2D_U_OR_V_DIMENSION: u32 = 8192;
+pub const D3D10_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE: usize = 16;
+pub const D3D10_FLOAT32_MAX: f32 = 3.402_823_5e38;
+
+pub const D3D10_USAGE_DEFAULT: u32 = 0;
+pub const D3D10_USAGE_DYNAMIC: u32 = 2;
+pub const D3D10_USAGE_STAGING: u32 = 3;
+pub const D3D10_BIND_VERTEX_BUFFER: u32 = 0x1;
+pub const D3D10_BIND_INDEX_BUFFER: u32 = 0x2;
+pub const D3D10_BIND_CONSTANT_BUFFER: u32 = 0x4;
+pub const D3D10_BIND_SHADER_RESOURCE: u32 = 0x8;
+pub const D3D10_BIND_RENDER_TARGET: u32 = 0x20;
+pub const D3D10_CPU_ACCESS_WRITE: u32 = 0x10000;
+pub const D3D10_CPU_ACCESS_READ: u32 = 0x20000;
+pub const D3D10_MAP_READ: u32 = 1;
+pub const D3D10_MAP_WRITE_DISCARD: u32 = 4;
+pub const D3D10_FILTER_MIN_MAG_MIP_POINT: u32 = 0;
+pub const D3D10_FILTER_MIN_MAG_MIP_LINEAR: u32 = 0x15;
+pub const D3D10_TEXTURE_ADDRESS_CLAMP: u32 = 3;
+pub const D3D10_COMPARISON_ALWAYS: u32 = 8;
+pub const D3D10_BLEND_ZERO: u32 = 1;
+pub const D3D10_BLEND_ONE: u32 = 2;
+pub const D3D10_BLEND_SRC_ALPHA: u32 = 5;
+pub const D3D10_BLEND_INV_SRC_ALPHA: u32 = 6;
+pub const D3D10_BLEND_OP_ADD: u32 = 1;
+pub const D3D10_COLOR_WRITE_ENABLE_ALL: u8 = 0xF;
+pub const D3D10_DEPTH_WRITE_MASK_ALL: u32 = 1;
+pub const D3D10_STENCIL_OP_KEEP: u32 = 1;
+pub const D3D10_FILL_SOLID: u32 = 3;
+pub const D3D10_CULL_NONE: u32 = 1;
+pub const D3D10_INPUT_PER_VERTEX_DATA: u32 = 0;
+pub const D3D10_SRV_DIMENSION_TEXTURE2D: u32 = 4;
+pub const D3D10_PRIMITIVE_TOPOLOGY_UNDEFINED: u32 = 0;
+pub const D3D10_PRIMITIVE_TOPOLOGY_LINELIST: u32 = 2;
+pub const D3D10_PRIMITIVE_TOPOLOGY_TRIANGLELIST: u32 = 4;
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct D3D10_TEXTURE2D_DESC {
+    pub Width: u32,
+    pub Height: u32,
+    pub MipLevels: u32,
+    pub ArraySize: u32,
+    pub Format: DXGI_FORMAT,
+    pub SampleDesc: DXGI_SAMPLE_DESC,
+    pub Usage: u32,
+    pub BindFlags: u32,
+    pub CPUAccessFlags: u32,
+    pub MiscFlags: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct D3D10_SUBRESOURCE_DATA {
+    pub pSysMem: *const c_void,
+    pub SysMemPitch: u32,
+    pub SysMemSlicePitch: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct D3D10_INPUT_ELEMENT_DESC {
+    pub SemanticName: *const c_char,
+    pub SemanticIndex: u32,
+    pub Format: DXGI_FORMAT,
+    pub InputSlot: u32,
+    pub AlignedByteOffset: u32,
+    pub InputSlotClass: u32,
+    pub InstanceDataStepRate: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct D3D10_BUFFER_DESC {
+    pub ByteWidth: u32,
+    pub Usage: u32,
+    pub BindFlags: u32,
+    pub CPUAccessFlags: u32,
+    pub MiscFlags: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct D3D10_BLEND_DESC {
+    pub AlphaToCoverageEnable: BOOL,
+    pub BlendEnable: [BOOL; 8],
+    pub SrcBlend: u32,
+    pub DestBlend: u32,
+    pub BlendOp: u32,
+    pub SrcBlendAlpha: u32,
+    pub DestBlendAlpha: u32,
+    pub BlendOpAlpha: u32,
+    pub RenderTargetWriteMask: [u8; 8],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct D3D10_RASTERIZER_DESC {
+    pub FillMode: u32,
+    pub CullMode: u32,
+    pub FrontCounterClockwise: BOOL,
+    pub DepthBias: i32,
+    pub DepthBiasClamp: f32,
+    pub SlopeScaledDepthBias: f32,
+    pub DepthClipEnable: BOOL,
+    pub ScissorEnable: BOOL,
+    pub MultisampleEnable: BOOL,
+    pub AntialiasedLineEnable: BOOL,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct D3D10_DEPTH_STENCILOP_DESC {
+    pub StencilFailOp: u32,
+    pub StencilDepthFailOp: u32,
+    pub StencilPassOp: u32,
+    pub StencilFunc: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct D3D10_DEPTH_STENCIL_DESC {
+    pub DepthEnable: BOOL,
+    pub DepthWriteMask: u32,
+    pub DepthFunc: u32,
+    pub StencilEnable: BOOL,
+    pub StencilReadMask: u8,
+    pub StencilWriteMask: u8,
+    pub FrontFace: D3D10_DEPTH_STENCILOP_DESC,
+    pub BackFace: D3D10_DEPTH_STENCILOP_DESC,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct D3D10_SAMPLER_DESC {
+    pub Filter: u32,
+    pub AddressU: u32,
+    pub AddressV: u32,
+    pub AddressW: u32,
+    pub MipLODBias: f32,
+    pub MaxAnisotropy: u32,
+    pub ComparisonFunc: u32,
+    pub BorderColor: [f32; 4],
+    pub MinLOD: f32,
+    pub MaxLOD: f32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct D3D10_VIEWPORT {
+    pub TopLeftX: i32,
+    pub TopLeftY: i32,
+    pub Width: u32,
+    pub Height: u32,
+    pub MinDepth: f32,
+    pub MaxDepth: f32,
+}
+
+pub type D3D10_RECT = super::win32::RECT;
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct D3D10_BOX {
+    pub left: u32,
+    pub top: u32,
+    pub front: u32,
+    pub right: u32,
+    pub bottom: u32,
+    pub back: u32,
+}
+
+/// For TEXTURE2D, `u[0]` = MostDetailedMip, `u[1]` = MipLevels.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct D3D10_SHADER_RESOURCE_VIEW_DESC {
+    pub Format: DXGI_FORMAT,
+    pub ViewDimension: u32,
+    pub u: [u32; 4],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct D3D10_RENDER_TARGET_VIEW_DESC {
+    pub Format: DXGI_FORMAT,
+    pub ViewDimension: u32,
+    pub u: [u32; 3],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct D3D10_MAPPED_TEXTURE2D {
+    pub pData: *mut c_void,
+    pub RowPitch: u32,
+}
+
+impl Default for D3D10_MAPPED_TEXTURE2D {
+    fn default() -> Self { D3D10_MAPPED_TEXTURE2D { pData: core::ptr::null_mut(), RowPitch: 0 } }
+}
+
+#[link(name = "d3d10", kind = "raw-dylib")]
+extern "system" {
+    pub fn D3D10CreateDevice(adapter: VoidPtr, driver_type: u32, software: HMODULE, flags: u32, sdk_version: u32, device: *mut VoidPtr)
+        -> HRESULT;
+    pub fn D3D10CreateDeviceAndSwapChain(adapter: VoidPtr, driver_type: u32, software: HMODULE, flags: u32, sdk_version: u32,
+                                         swap_desc: *const DXGI_SWAP_CHAIN_DESC, swap_chain: *mut VoidPtr, device: *mut VoidPtr) -> HRESULT;
+}
+
+type P = VoidPtr;
+
+/// A borrowed `ID3D10Device*`.
+#[derive(Clone, Copy, Debug)]
+pub struct Device(pub VoidPtr);
+
+impl Device {
+    pub unsafe fn vs_set_constant_buffers(&self, slot: u32, b: &[P]) {
+        unsafe { com_call!(self.0, dev::VS_SET_CONSTANT_BUFFERS, fn(u32, u32, *const P), slot, b.len() as u32, b.as_ptr()) }
+    }
+    pub unsafe fn ps_set_shader_resources(&self, slot: u32, v: &[P]) {
+        unsafe { com_call!(self.0, dev::PS_SET_SHADER_RESOURCES, fn(u32, u32, *const P), slot, v.len() as u32, v.as_ptr()) }
+    }
+    pub unsafe fn ps_set_shader(&self, s: P) { unsafe { com_call!(self.0, dev::PS_SET_SHADER, fn(P), s) } }
+    pub unsafe fn ps_set_samplers(&self, slot: u32, s: &[P]) {
+        unsafe { com_call!(self.0, dev::PS_SET_SAMPLERS, fn(u32, u32, *const P), slot, s.len() as u32, s.as_ptr()) }
+    }
+    pub unsafe fn vs_set_shader(&self, s: P) { unsafe { com_call!(self.0, dev::VS_SET_SHADER, fn(P), s) } }
+    pub unsafe fn draw_indexed(&self, count: u32, start: u32, base: i32) {
+        unsafe { com_call!(self.0, dev::DRAW_INDEXED, fn(u32, u32, i32), count, start, base) }
+    }
+    pub unsafe fn draw(&self, count: u32, start: u32) { unsafe { com_call!(self.0, dev::DRAW, fn(u32, u32), count, start) } }
+    pub unsafe fn ps_set_constant_buffers(&self, slot: u32, b: &[P]) {
+        unsafe { com_call!(self.0, dev::PS_SET_CONSTANT_BUFFERS, fn(u32, u32, *const P), slot, b.len() as u32, b.as_ptr()) }
+    }
+    pub unsafe fn ia_set_input_layout(&self, l: P) { unsafe { com_call!(self.0, dev::IA_SET_INPUT_LAYOUT, fn(P), l) } }
+    pub unsafe fn ia_set_vertex_buffers(&self, slot: u32, b: &[P], strides: &[u32], offsets: &[u32]) {
+        unsafe {
+            com_call!(self.0, dev::IA_SET_VERTEX_BUFFERS, fn(u32, u32, *const P, *const u32, *const u32), slot, b.len() as u32, b.as_ptr(),
+                      strides.as_ptr(), offsets.as_ptr())
+        }
+    }
+    pub unsafe fn ia_set_index_buffer(&self, b: P, format: DXGI_FORMAT, offset: u32) {
+        unsafe { com_call!(self.0, dev::IA_SET_INDEX_BUFFER, fn(P, u32, u32), b, format, offset) }
+    }
+    pub unsafe fn gs_set_shader(&self, s: P) { unsafe { com_call!(self.0, dev::GS_SET_SHADER, fn(P), s) } }
+    pub unsafe fn ia_set_primitive_topology(&self, t: u32) { unsafe { com_call!(self.0, dev::IA_SET_PRIMITIVE_TOPOLOGY, fn(u32), t) } }
+    pub unsafe fn om_set_render_targets(&self, rtvs: &[P], dsv: P) {
+        unsafe { com_call!(self.0, dev::OM_SET_RENDER_TARGETS, fn(u32, *const P, P), rtvs.len() as u32, rtvs.as_ptr(), dsv) }
+    }
+    pub unsafe fn om_set_blend_state(&self, s: P, factor: &[f32; 4], mask: u32) {
+        unsafe { com_call!(self.0, dev::OM_SET_BLEND_STATE, fn(P, *const f32, u32), s, factor.as_ptr(), mask) }
+    }
+    pub unsafe fn om_set_depth_stencil_state(&self, s: P, r: u32) {
+        unsafe { com_call!(self.0, dev::OM_SET_DEPTH_STENCIL_STATE, fn(P, u32), s, r) }
+    }
+    pub unsafe fn rs_set_state(&self, s: P) { unsafe { com_call!(self.0, dev::RS_SET_STATE, fn(P), s) } }
+    pub unsafe fn rs_set_viewports(&self, v: &[D3D10_VIEWPORT]) {
+        unsafe { com_call!(self.0, dev::RS_SET_VIEWPORTS, fn(u32, *const D3D10_VIEWPORT), v.len() as u32, v.as_ptr()) }
+    }
+    pub unsafe fn rs_set_scissor_rects(&self, r: &[D3D10_RECT]) {
+        unsafe { com_call!(self.0, dev::RS_SET_SCISSOR_RECTS, fn(u32, *const D3D10_RECT), r.len() as u32, r.as_ptr()) }
+    }
+    pub unsafe fn copy_subresource_region(&self, dst: P, dst_sub: u32, x: u32, y: u32, z: u32, src: P, src_sub: u32, b: &D3D10_BOX) {
+        unsafe {
+            com_call!(self.0, dev::COPY_SUBRESOURCE_REGION, fn(P, u32, u32, u32, u32, P, u32, *const D3D10_BOX), dst, dst_sub, x, y, z, src,
+                      src_sub, b)
+        }
+    }
+    pub unsafe fn clear_render_target_view(&self, rtv: P, color: &[f32; 4]) {
+        unsafe { com_call!(self.0, dev::CLEAR_RENDER_TARGET_VIEW, fn(P, *const f32), rtv, color.as_ptr()) }
+    }
+    pub unsafe fn resolve_subresource(&self, dst: P, dst_sub: u32, src: P, src_sub: u32, format: DXGI_FORMAT) {
+        unsafe { com_call!(self.0, dev::RESOLVE_SUBRESOURCE, fn(P, u32, P, u32, u32), dst, dst_sub, src, src_sub, format) }
+    }
+    pub unsafe fn ps_get_shader_resources(&self, slot: u32, out: &mut P) {
+        unsafe { com_call!(self.0, dev::PS_GET_SHADER_RESOURCES, fn(u32, u32, *mut P), slot, 1, out) }
+    }
+    pub unsafe fn ps_get_shader(&self, out: &mut P) { unsafe { com_call!(self.0, dev::PS_GET_SHADER, fn(*mut P), out) } }
+    pub unsafe fn ps_get_samplers(&self, slot: u32, out: &mut P) {
+        unsafe { com_call!(self.0, dev::PS_GET_SAMPLERS, fn(u32, u32, *mut P), slot, 1, out) }
+    }
+    pub unsafe fn vs_get_shader(&self, out: &mut P) { unsafe { com_call!(self.0, dev::VS_GET_SHADER, fn(*mut P), out) } }
+    pub unsafe fn ps_get_constant_buffers(&self, slot: u32, out: &mut P) {
+        unsafe { com_call!(self.0, dev::PS_GET_CONSTANT_BUFFERS, fn(u32, u32, *mut P), slot, 1, out) }
+    }
+    pub unsafe fn ia_get_input_layout(&self, out: &mut P) { unsafe { com_call!(self.0, dev::IA_GET_INPUT_LAYOUT, fn(*mut P), out) } }
+    pub unsafe fn ia_get_vertex_buffers(&self, slot: u32, b: &mut P, stride: &mut u32, offset: &mut u32) {
+        unsafe { com_call!(self.0, dev::IA_GET_VERTEX_BUFFERS, fn(u32, u32, *mut P, *mut u32, *mut u32), slot, 1, b, stride, offset) }
+    }
+    pub unsafe fn ia_get_index_buffer(&self, b: &mut P, format: &mut u32, offset: &mut u32) {
+        unsafe { com_call!(self.0, dev::IA_GET_INDEX_BUFFER, fn(*mut P, *mut u32, *mut u32), b, format, offset) }
+    }
+    pub unsafe fn vs_get_constant_buffers(&self, slot: u32, out: &mut P) {
+        unsafe { com_call!(self.0, dev::VS_GET_CONSTANT_BUFFERS, fn(u32, u32, *mut P), slot, 1, out) }
+    }
+    pub unsafe fn gs_get_shader(&self, out: &mut P) { unsafe { com_call!(self.0, dev::GS_GET_SHADER, fn(*mut P), out) } }
+    pub unsafe fn ia_get_primitive_topology(&self, out: &mut u32) {
+        unsafe { com_call!(self.0, dev::IA_GET_PRIMITIVE_TOPOLOGY, fn(*mut u32), out) }
+    }
+    pub unsafe fn om_get_render_targets(&self, rtv: &mut P, dsv: &mut P) {
+        unsafe { com_call!(self.0, dev::OM_GET_RENDER_TARGETS, fn(u32, *mut P, *mut P), 1, rtv, dsv) }
+    }
+    pub unsafe fn om_get_blend_state(&self, s: &mut P, factor: &mut [f32; 4], mask: &mut u32) {
+        unsafe { com_call!(self.0, dev::OM_GET_BLEND_STATE, fn(*mut P, *mut f32, *mut u32), s, factor.as_mut_ptr(), mask) }
+    }
+    pub unsafe fn om_get_depth_stencil_state(&self, s: &mut P, r: &mut u32) {
+        unsafe { com_call!(self.0, dev::OM_GET_DEPTH_STENCIL_STATE, fn(*mut P, *mut u32), s, r) }
+    }
+    pub unsafe fn rs_get_state(&self, out: &mut P) { unsafe { com_call!(self.0, dev::RS_GET_STATE, fn(*mut P), out) } }
+    pub unsafe fn rs_get_viewports(&self, n: &mut u32, out: *mut D3D10_VIEWPORT) {
+        unsafe { com_call!(self.0, dev::RS_GET_VIEWPORTS, fn(*mut u32, *mut D3D10_VIEWPORT), n, out) }
+    }
+    pub unsafe fn rs_get_scissor_rects(&self, n: &mut u32, out: *mut D3D10_RECT) {
+        unsafe { com_call!(self.0, dev::RS_GET_SCISSOR_RECTS, fn(*mut u32, *mut D3D10_RECT), n, out) }
+    }
+    pub unsafe fn create_buffer(&self, d: &D3D10_BUFFER_DESC, out: *mut P) -> HRESULT {
+        unsafe {
+            com_call!(self.0, dev::CREATE_BUFFER, fn(*const D3D10_BUFFER_DESC, *const D3D10_SUBRESOURCE_DATA, *mut P) -> HRESULT, d,
+                      core::ptr::null(), out)
+        }
+    }
+    pub unsafe fn create_texture_2d(&self, d: &D3D10_TEXTURE2D_DESC, init: Option<&D3D10_SUBRESOURCE_DATA>, out: *mut P) -> HRESULT {
+        unsafe {
+            com_call!(self.0, dev::CREATE_TEXTURE_2D, fn(*const D3D10_TEXTURE2D_DESC, *const D3D10_SUBRESOURCE_DATA, *mut P) -> HRESULT, d,
+                      init.map_or(core::ptr::null(), |x| x as *const _), out)
+        }
+    }
+    pub unsafe fn create_shader_resource_view(&self, res: P, d: Option<&D3D10_SHADER_RESOURCE_VIEW_DESC>, out: *mut P) -> HRESULT {
+        unsafe {
+            com_call!(self.0, dev::CREATE_SHADER_RESOURCE_VIEW, fn(P, *const D3D10_SHADER_RESOURCE_VIEW_DESC, *mut P) -> HRESULT, res,
+                      d.map_or(core::ptr::null(), |x| x as *const _), out)
+        }
+    }
+    pub unsafe fn create_render_target_view(&self, res: P, out: *mut P) -> HRESULT {
+        unsafe { com_call!(self.0, dev::CREATE_RENDER_TARGET_VIEW, fn(P, *const c_void, *mut P) -> HRESULT, res, core::ptr::null(), out) }
+    }
+    pub unsafe fn create_input_layout(&self, e: &[D3D10_INPUT_ELEMENT_DESC], code: &[u8], out: *mut P) -> HRESULT {
+        unsafe {
+            com_call!(self.0, dev::CREATE_INPUT_LAYOUT, fn(*const D3D10_INPUT_ELEMENT_DESC, u32, *const c_void, usize, *mut P) -> HRESULT,
+                      e.as_ptr(), e.len() as u32, code.as_ptr() as *const c_void, code.len(), out)
+        }
+    }
+    pub unsafe fn create_vertex_shader(&self, code: &[u8], out: *mut P) -> HRESULT {
+        unsafe {
+            com_call!(self.0, dev::CREATE_VERTEX_SHADER, fn(*const c_void, usize, *mut P) -> HRESULT, code.as_ptr() as *const c_void,
+                      code.len(), out)
+        }
+    }
+    pub unsafe fn create_pixel_shader(&self, code: &[u8], out: *mut P) -> HRESULT {
+        unsafe {
+            com_call!(self.0, dev::CREATE_PIXEL_SHADER, fn(*const c_void, usize, *mut P) -> HRESULT, code.as_ptr() as *const c_void,
+                      code.len(), out)
+        }
+    }
+    pub unsafe fn create_blend_state(&self, d: &D3D10_BLEND_DESC, out: *mut P) -> HRESULT {
+        unsafe { com_call!(self.0, dev::CREATE_BLEND_STATE, fn(*const D3D10_BLEND_DESC, *mut P) -> HRESULT, d, out) }
+    }
+    pub unsafe fn create_depth_stencil_state(&self, d: &D3D10_DEPTH_STENCIL_DESC, out: *mut P) -> HRESULT {
+        unsafe { com_call!(self.0, dev::CREATE_DEPTH_STENCIL_STATE, fn(*const D3D10_DEPTH_STENCIL_DESC, *mut P) -> HRESULT, d, out) }
+    }
+    pub unsafe fn create_rasterizer_state(&self, d: &D3D10_RASTERIZER_DESC, out: *mut P) -> HRESULT {
+        unsafe { com_call!(self.0, dev::CREATE_RASTERIZER_STATE, fn(*const D3D10_RASTERIZER_DESC, *mut P) -> HRESULT, d, out) }
+    }
+    pub unsafe fn create_sampler_state(&self, d: &D3D10_SAMPLER_DESC, out: *mut P) -> HRESULT {
+        unsafe { com_call!(self.0, dev::CREATE_SAMPLER_STATE, fn(*const D3D10_SAMPLER_DESC, *mut P) -> HRESULT, d, out) }
+    }
+    pub unsafe fn query_interface(&self, iid: &GUID, out: *mut P) -> HRESULT {
+        unsafe { com_call!(self.0, dev::QUERY_INTERFACE, fn(*const GUID, *mut P) -> HRESULT, iid, out) }
+    }
+    pub unsafe fn copy_resource(&self, dst: P, src: P) { unsafe { com_call!(self.0, dev::COPY_RESOURCE, fn(P, P), dst, src) } }
+    pub unsafe fn clear_state(&self) { unsafe { com_call!(self.0, dev::CLEAR_STATE, fn()) } }
+    pub unsafe fn flush(&self) { unsafe { com_call!(self.0, dev::FLUSH, fn()) } }
+}
+
+/// `ID3D10Texture2D::Map`.
+pub unsafe fn texture2d_map(tex: P, sub: u32, kind: u32, flags: u32, out: &mut D3D10_MAPPED_TEXTURE2D) -> HRESULT {
+    unsafe { com_call!(tex, super::vtbl::id3d10texture2d::MAP, fn(u32, u32, u32, *mut D3D10_MAPPED_TEXTURE2D) -> HRESULT, sub, kind, flags, out) }
+}
+/// `ID3D10Texture2D::Unmap`.
+pub unsafe fn texture2d_unmap(tex: P, sub: u32) { unsafe { com_call!(tex, super::vtbl::id3d10texture2d::UNMAP, fn(u32), sub) } }
+
+/// `ID3D10Buffer::Map`.
+pub unsafe fn buffer_map(b: P, kind: u32, out: &mut P) -> HRESULT {
+    unsafe { com_call!(b, super::vtbl::id3d10buffer::MAP, fn(u32, u32, *mut P) -> HRESULT, kind, 0, out) }
+}
+/// `ID3D10Buffer::Unmap`.
+pub unsafe fn buffer_unmap(b: P) { unsafe { com_call!(b, super::vtbl::id3d10buffer::UNMAP, fn()) } }
+
+/// `ID3D10View::GetResource` (new reference).
+pub unsafe fn view_get_resource(view: P) -> P {
+    let mut r: P = core::ptr::null_mut();
+    unsafe { com_call!(view, super::vtbl::id3d10view::GET_RESOURCE, fn(*mut P), &mut r) };
+    r
+}
+/// `ID3D10RenderTargetView::GetDesc`.
+pub unsafe fn rtv_get_desc(rtv: P) -> D3D10_RENDER_TARGET_VIEW_DESC {
+    let mut d = D3D10_RENDER_TARGET_VIEW_DESC::default();
+    unsafe { com_call!(rtv, super::vtbl::id3d10rendertargetview::GET_DESC, fn(*mut D3D10_RENDER_TARGET_VIEW_DESC), &mut d) };
+    d
+}
+/// `ID3D10Texture2D::GetDesc`.
+pub unsafe fn texture2d_get_desc(tex: P) -> D3D10_TEXTURE2D_DESC {
+    let mut d = D3D10_TEXTURE2D_DESC::default();
+    unsafe { com_call!(tex, super::vtbl::id3d10texture2d::GET_DESC, fn(*mut D3D10_TEXTURE2D_DESC), &mut d) };
+    d
+}

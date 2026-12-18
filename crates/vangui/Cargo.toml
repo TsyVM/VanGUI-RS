@@ -1,0 +1,27 @@
+[package]
+name = "vangui"
+description = "VanGUI-RS — an immediate-mode GUI for Rust with its application layer, 22 platform and renderer backends and a CPU renderer built in (the Rust edition of the C++ VanGUI 2.0)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+# None: the library writes its own code (fonts, rasterizer, compression,
+# hashing) and binds every OS and graphics API by hand. Windows system DLLs are
+# bound with raw-dylib; optional libraries (SDL, GLFW, GLUT, Allegro, WebGPU,
+# Vulkan, OpenGL extensions, FreeType) are loaded at run time, so a missing
+# library is an error the program can handle, not a build failure.
+
+# A NativeActivity library (libexample_android.so). On other targets the file
+# compiles to an empty library.
+[[example]]
+name = "example_android"
+crate-type = ["cdylib"]

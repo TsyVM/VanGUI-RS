@@ -1,0 +1,26 @@
+# Test media made with Windows' codecs.
+# ACM / FLAC lines: file rate channels frames fnv1a64(int16 reference samples)
+# MP3 lines: file rate channels frames windows-float (<name>_windows.wav holds the samples)
+ima_adpcm_stereo.wav 44100 2 26460 02c75a8fd4e0ec33
+ima_adpcm_mono.wav 22050 1 13230 a65c015b911f1d1e
+ms_adpcm_stereo.wav 44100 2 26460 cfe6005523b02172
+ms_adpcm_mono.wav 22050 1 13230 726e4cb3dde17667
+mulaw_mono.wav 8000 1 4800 010d5ffde8787e98
+alaw_stereo.wav 22050 2 13230 0fd4f7cdaab6d9bf
+flac_stereo.flac 44100 2 26460 3ff993914c4ed931
+flac_mono.flac 22050 1 13230 5e64976eb3dc4e7c
+mp3_stereo_128k.mp3 44100 2 28272 windows-float
+mp3_mono_lsf_32k.mp3 22050 1 14448 windows-float
+mp3_stereo_48k_160k.mp3 48000 2 30576 windows-float
+mp3_mono_32k_48k.mp3 32000 1 21360 windows-float
+mp3_mono_8k.mp3 8000 1 3504 windows-float
+mp3_joint_44k_96k.mp3 44100 2 28272 windows-float
+mp3_joint_lsf_32k.mp3 22050 2 11568 windows-float
+mp3_joint_8k_24k.mp3 8000 2 3504 windows-float
+jpeg_420.jpg 70 46 wic-rgba
+jpeg_422.jpg 70 46 wic-rgba
+jpeg_444.jpg 70 46 wic-rgba
+jpeg_gray.jpg 70 46 wic-rgba
+mjpeg_clip.avi 64 48 4 10 wic-rgba pcm-fnv 25cfa45dff35c39d
+gif_anim.gif 48 40 4 delays 10 20 5 0
+h264_aac.mp4 160 96 15 30 synthetic aac-44100-2

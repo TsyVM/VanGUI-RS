@@ -1,0 +1,36 @@
+VanGUI-RS - Notices
+===================
+
+VanGUI-RS is Copyright (c) 2026 TeamVanilla and is distributed under the MIT
+License (see LICENSE). It is the Rust port of VanGUI 2.0, also by TeamVanilla.
+
+Bundled third-party components:
+
+  - Inter, by Rasmus Andersson. The default font is a 14 px bitmap baked from
+    Inter by the VanGUI 2.0 build and embedded in the library. Inter is
+    licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
+
+  - MP3 tables (crates/vangui/src/audio/mp3_tables.rs): the Layer III
+    Huffman code trees and synthesis window of ISO/IEC 11172-3, taken from
+    PDMP3 by Krister Lagerstrom, released into the public domain (The
+    Unlicense). The decoder itself is VanGUI-RS code.
+
+Test media in tests/media/ (synthetic signals and images, encoded with the
+codecs that ship with Windows).
+
+Fonts in misc/fonts/ (loaded by the tests; not compiled into the library):
+
+  - Cousine-Regular.ttf: Cousine, by Steve Matteson. Digitized data copyright
+    (c) 2010 Google Corporation. SIL Open Font License 1.1.
+  - DroidSans.ttf: Droid Sans. Digitized data copyright (c) 2007 Google
+    Corporation. Apache License 2.0.
+  - Karla-Regular.ttf: Karla, copyright (c) 2011 Jonathan Pinhorn, with
+    Reserved Font Names "Karla" and "Karla Tamil". SIL Open Font License 1.1.
+  - ProggyClean.ttf, ProggyTiny.ttf: ProggyFonts, by Tristan Grimmer. MIT
+    License.
+  - Roboto-Medium.ttf: Roboto, copyright 2011 Google Inc. Apache License 2.0.
+
+Optional integrations (not bundled): SDL 2, SDL 3, GLFW, freeglut, Allegro 5,
+wgpu-native, FreeType 2, Media Foundation, Vulkan, OpenGL, Metal, DirectX and
+the Android NDK keep their own licences. VanGUI-RS opens the copies installed
+on your system at run time.
